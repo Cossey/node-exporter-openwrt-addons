@@ -1,0 +1,12 @@
+# Example config for prometheus-node-exporter-lua (preferred place for global settings)
+# The wifi scanner add-on reads the "wifi_scanner_ifaces" option from this 'main' section
+# when present. Value should be a comma-separated list of interface names, or 'auto'.
+
+config prometheus-node-exporter-lua 'main'
+    option listen_interface 'lan'
+    option listen_port '9100'
+    #option cert '/etc/uhttpd.crt'
+    #option key '/etc/uhttpd.key'
+
+    # Optional: interfaces for wifi scanner; a comma-separated list (or 'auto')
+    option wifi_scanner_ifaces 'auto'
