@@ -2,7 +2,7 @@
 # settings.ifaces = comma-separated list of radio interfaces to scan, or 'auto'
 # Example:
 # config settings 'settings'
-#	option ifaces 'wlan_scan0,wlan_scan1'
+#	option ifaces 'radio0,radio1'
 #	# or use 'auto' to attempt to autodetect interfaces with 'scan' in their name
 #	# option ifaces 'auto'
 

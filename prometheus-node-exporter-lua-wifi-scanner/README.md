@@ -1,6 +1,6 @@
 # prometheus-node-exporter-lua-wifi-scanner
 
-WiFi scanner metrics exporter for Prometheus on OpenWrt. This add-on provides a Lua collector that performs passive scans on configured "scan" radios (or named interfaces) and exposes visible AP metrics via the `prometheus-node-exporter-lua` framework.
+Lua collector implementation of the WiFi scan metrics also available through the cron/textfile project in `../wifi-scanner/`. It scans configured OpenWrt radios and exposes visible AP metrics via the `prometheus-node-exporter-lua` framework.
 
 ---
 
@@ -8,14 +8,15 @@ WiFi scanner metrics exporter for Prometheus on OpenWrt. This add-on provides a 
 
 - OpenWrt with `prometheus-node-exporter-lua` installed
 - `iwinfo` command available on the device (used to query wireless scan results)
-- A dedicated scan-only radio is recommended (to avoid disrupting serving radios)
+- `iw` and `ip` commands for resolving radios and managing runtime scanner interfaces
+- A dedicated scan-only radio is recommended to avoid disrupting client service
 
 ---
 
 ## 🚀 Features
 
-- Configurable list of interfaces to scan (UCI)
-- Conservative autodetection: if no config is present, only interfaces containing `scan` in their name are used
+- Configurable list of OpenWrt radios to scan (UCI), defaulting to `radio0`
+- Reuses an existing interface on each radio's PHY, or creates a runtime managed `pnescanN` interface if none exists
 - Exposes per-visible-AP metrics (signal, channel) and scan counts
 
 ---
@@ -61,20 +62,18 @@ config prometheus-node-exporter-lua 'main'
     #option cert '/etc/uhttpd.crt'
     #option key '/etc/uhttpd.key'
 
-    # Optional: interfaces for wifi scanner; a comma-separated list (or 'auto')
-    option wifi_scanner_ifaces 'wlan_scan0,wlan_scan1'
-    # or: option wifi_scanner_ifaces 'auto'
+    # Optional: OpenWrt radio names as a comma-separated list
+    option wifi_scanner_ifaces 'radio0,radio1'
 ```
 
 **Legacy / package-specific config (still supported)** — if you prefer a package-specific file the collector also reads:
 
 ```text
 config settings 'settings'
-    option ifaces 'wlan_scan0,wlan_scan1'
-    # or: option ifaces 'auto'
+  option ifaces 'radio0,radio1'
 ```
 
-If neither configuration is present, the collector will only auto-detect interfaces whose name contains `scan` (to avoid disrupting primary radios).
+If neither configuration is present, the collector scans `radio0`. Each configured radio is resolved to its PHY. An existing interface on that PHY is reused; if none exists, the collector creates and brings up a runtime managed interface named `pnescanN`, where `N` is the PHY number. It is not written to UCI and disappears when the wireless subsystem restarts.
 
 > Caution: Running active scans on a radio that serves clients can disrupt connectivity; prefer scanning-only radios.
 
@@ -143,7 +142,4 @@ Contributions are welcome. Open an issue describing the feature or bug, then cre
 
 ---
 
-## License
-
-BSD 3-Clause
-
+## License: BSD 3-Clause
